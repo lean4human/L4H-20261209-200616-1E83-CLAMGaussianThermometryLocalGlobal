@@ -9,5 +9,36 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-200616-1E83-CLAMGaussianThermometryLocalGlobal",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Consider a finite family of $m$ independent bosonic modes in a product thermal state at a common temperature $T>0$. Mode $k$ has energy $\\omega_k>0$. In normal-mode coordinates $(q_1,p_1,\\ldots,q_m,p_m)$, put\n$$\n\\nu_k=\\coth\\!\\left(\\frac{\\omega_k}{2T}\\right),\\qquad\n\\nu_k'=\\frac{\\omega_k}{2T^2}(\\nu_k^2-1),\\qquad\n\\Sigma=\\bigoplus_{k=1}^m\\nu_k I_2,\\qquad\nD=\\partial_T\\Sigma=\\bigoplus_{k=1}^m\\nu_k' I_2.\n$$\nA physical joint Gaussian measurement covariance is a real symmetric $2m\\times2m$ matrix $\\Gamma$ satisfying $\\Gamma+\\mathrm{i}\\Omega_m\\succeq 0$ over $\\mathbb C$, where $\\Omega_m=\\bigoplus_{k=1}^m J$ and $J=\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$. For zero displacements, its classical Fisher information is\n$$\nF(\\Gamma)=\\frac12\\operatorname{tr}\\!\\left[\\left((\\Sigma+\\Gamma)^{-1}D\\right)^2\\right].\n$$\nA local measurement has covariance $\\bigoplus_{k=1}^m M_k$, where each $M_k$ is real symmetric and $M_k+\\mathrm{i}J\\succeq 0$. Let\n$$\nF_{\\mathrm{loc}}=\\sup\\left\\{F\\!\\left(\\bigoplus_{k=1}^m M_k\\right): \\text{each }M_k\\text{ is physical}\\right\\}.\n$$\nDoes every physical joint covariance $\\Gamma$ satisfy $F(\\Gamma)\\le F_{\\mathrm{loc}}$ for every such choice of modes and temperature? Local measurements are included among joint measurements, so the proposed bound expresses equality of the joint and local suprema in Eq. (47).",
+          "title": "Cenni–Lami–Acín–Mehboudi conjecture on local versus joint Gaussian thermometry",
+          "value": "The conjecture asks whether independent Gaussian measurements of the normal modes can always match the best joint Gaussian measurement for estimating their common temperature."
+        },
+        "zh": {
+          "statement": "考虑共同温度 $T>0$ 下由 $m$ 个独立玻色模组成的直积热态。第 $k$ 个模的能量为 $\\omega_k>0$。在正规模坐标 $(q_1,p_1,\\ldots,q_m,p_m)$ 中，令\n$$\n\\nu_k=\\coth\\!\\left(\\frac{\\omega_k}{2T}\\right),\\qquad\n\\nu_k'=\\frac{\\omega_k}{2T^2}(\\nu_k^2-1),\\qquad\n\\Sigma=\\bigoplus_{k=1}^m\\nu_k I_2,\\qquad\nD=\\partial_T\\Sigma=\\bigoplus_{k=1}^m\\nu_k' I_2.\n$$\n物理允许的联合高斯测量协方差是满足 $\\Gamma+\\mathrm{i}\\Omega_m\\succeq 0$ 的 $2m\\times2m$ 实对称矩阵 $\\Gamma$。这里的半正定性在 $\\mathbb C$ 上判断，$\\Omega_m=\\bigoplus_{k=1}^m J$，且 $J=\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$。在零位移下，其经典 Fisher 信息为\n$$\nF(\\Gamma)=\\frac12\\operatorname{tr}\\!\\left[\\left((\\Sigma+\\Gamma)^{-1}D\\right)^2\\right].\n$$\n局域测量的协方差为 $\\bigoplus_{k=1}^m M_k$，其中每个 $M_k$ 实对称且满足 $M_k+\\mathrm{i}J\\succeq 0$。令\n$$\nF_{\\mathrm{loc}}=\\sup\\left\\{F\\!\\left(\\bigoplus_{k=1}^m M_k\\right): \\text{每个 }M_k\\text{ 都物理允许}\\right\\}.\n$$\n对任意上述模态与温度，是否每个物理允许的联合协方差 $\\Gamma$ 都满足 $F(\\Gamma)\\le F_{\\mathrm{loc}}$？局域测量属于联合测量，因此这一上界等价于式 (47) 所问的联合与局域上确界相等。",
+          "title": "Cenni–Lami–Acín–Mehboudi 的局域与联合高斯测温猜想",
+          "value": "该猜想问各正规模上的独立高斯测量能否总是达到最优联合高斯测量的精度，以估计各模的共同温度。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Marina F. B. Cenni",
+          "Ludovico Lami",
+          "Antonio Acín",
+          "Mohammad Mehboudi"
+        ],
+        "locator": "§3.2.7, printed and PDF pp. 8–9, especially Eq. (47) and Fig. 3(b) on p. 9. The conjecture is restated in §4, p. 11.",
+        "path": "README.md",
+        "prior_credit": "Cenni, Lami, Acín and Mehboudi prove the identical-mode case in Appendix E, Proposition 1. TrureTuring gives a refutation with two unequal-frequency modes in D5.S3.Estimation.GaussianThermometryJointMeasurementRefutation.result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+        "revision": "361e0af8defafa36eea9e583975ddc79b8feb204",
+        "sha256": "87912cf59dc738f46c2c5e2205dc4d452f0f8de8b2539e9d2e2dd0da32276fd7"
+      },
+      "state": "preparing",
+      "target_digest": "51ab3310b12b52deff85abf39831c60ff4c5927ff966f45f7595b21b617c777b"
+    }
+  }
 }

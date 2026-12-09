@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Zero or negative energies and temperatures are excluded. At m = 0 the covariance is empty and the information is zero.",
+      "clause": "thermal-domain",
+      "conclusion": "The asserted inequality is required for each admissible thermal family, including families with unequal frequencies.",
+      "definitions": "Fin m indexes the finite modes, with an independent real energy for each mode and a common temperature.",
+      "dependencies": "Section 3.2.5 p. 7 supplies the thermal eigenvalue and section 3.2.7 p. 8 fixes a temperature-independent normal-mode basis.",
+      "hypotheses": "Each energy and the temperature must be strictly positive. Frequencies are held fixed when taking temperature derivatives.",
+      "nonvacuity": "Positive constant frequency families and positive temperatures give admissible instances, as do the unequal-frequency witness parameters.",
+      "quantifiers": "Every finite mode count, every real frequency family on Fin m, and every common real temperature are quantified.",
+      "scope_and_credit": "Cenni, Lami, Acín and Mehboudi conjecture equality for general thermal product states. Equal frequencies are a special case.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Identical frequencies give identical blocks and distinct frequencies give distinct blocks. Empty index types give empty matrices.",
+      "clause": "thermal-matrices",
+      "conclusion": "The two matrices are the thermal direct sum and its temperature derivative, with the interleaved indices matching each two-dimensional block.",
+      "definitions": "thermalCoth is cosh divided by sinh, thermalNuDeriv is omega divided by twice T squared times coth squared minus one, and the diagonal entries repeat each scalar twice.",
+      "dependencies": "The scalar coth formula is in section 3.2.5 p. 7, also p. 10 after Eq. (51). Section 3.2.7 p. 8 gives the direct sum. The derivative is ordinary differentiation at fixed energy.",
+      "hypotheses": "The frequency remains fixed during differentiation. Positive energy and temperature make the hyperbolic sine denominator nonzero.",
+      "nonvacuity": "Every positive energy and temperature yields finite thermal entries with eigenvalue strictly greater than one.",
+      "quantifiers": "Each mode k has a scalar thermal covariance and scalar derivative, evaluated at the same positive temperature.",
+      "scope_and_credit": "The authors provide the thermal covariance convention. The Lean definitions expand that convention into finite diagonal matrices.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The inequality is semidefinite, allowing singular uncertainty matrices for pure measurements. The empty dimension is harmless.",
+      "clause": "physical-covariance",
+      "conclusion": "Every covariance satisfying these physical requirements is eligible for the joint Fisher information bound.",
+      "definitions": "IsGaussianMeasurementCov requires real symmetry and complex positive semidefiniteness after adding i times the interleaved symplectic form. The minus Mathlib J and parity indexing match the source convention.",
+      "dependencies": "Section 2.1 p. 3 gives the interleaved symplectic form. Appendix F p. 18 explicitly states the measurement uncertainty criterion.",
+      "hypotheses": "The real symmetry and full complex uncertainty inequality are both imposed, allowing pure and mixed covariances including inter-mode correlations.",
+      "nonvacuity": "Identity covariance is physical, since the two-dimensional Hermitian block I plus i J has eigenvalues zero and two.",
+      "quantifiers": "For each m the joint matrix ranges over all real square matrices of dimension twice m satisfying physicality.",
+      "scope_and_credit": "The authors show pure measurements suffice for optimization in section 3.2.1. Admitting all physical covariances preserves that optimization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For positive m the summed covariance is positive definite. Empty matrices have zero trace and zero information.",
+      "clause": "fisher-information",
+      "conclusion": "The objective is the covariance contribution to classical Fisher information, with the factor one half and derivative inside the matrix square.",
+      "definitions": "fisherC is one half times the trace of the matrix square of the inverse of Sigma plus Gamma multiplied by D.",
+      "dependencies": "Section 3.2.2 p. 6 Eq. (36) includes the covariance term and the authors immediately specialize to zero first moments.",
+      "hypotheses": "The zero-displacement model removes the first term of Eq. (36). Positive thermal blocks and positive semidefinite measurement covariance ensure the inverse exists.",
+      "nonvacuity": "At identity measurement the inverse exists for every admissible positive thermal instance, giving finite real information.",
+      "quantifiers": "The same functional applies to each physical joint covariance and every physical local covariance in the supremum.",
+      "scope_and_credit": "The source uses the covariance-only classical Gaussian Fisher information. The Lean expression implements that same objective.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The supremum includes homodyne information as a squeezing limit, as in section 3.2.3 Eq. (37). The empty family contributes zero.",
+      "clause": "local-supremum",
+      "conclusion": "The supremum is the best local Fisher information. Equation (46) establishes local additivity, allowing each individual block to be optimized.",
+      "definitions": "localCov uses the corresponding two-by-two block when the mode indices agree and zero otherwise. localFisher takes the real supremum of all such objective values.",
+      "dependencies": "Section 3.2.7 p. 9 Eq. (46) gives local additivity, section 3.2.3 gives the homodyne limit and Appendix F gives physicality.",
+      "hypotheses": "Each block must be real symmetric and meet the same uncertainty constraint at m = 1. Each block can have arbitrary rotation, squeezing and mixedness.",
+      "nonvacuity": "Identity blocks supply a local value. For positive m the inverse norm is bounded by the reciprocal of the least thermal eigenvalue, so for fixed D the objective is bounded above.",
+      "quantifiers": "Every family M on Fin m whose every two-by-two block is physical contributes a real value to the supremum.",
+      "scope_and_credit": "The source optimizes each individual normal mode independently, as expressed by the arbitrary local block family in Lean.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The homodyne limit, identical-mode case in Appendix E and unequal-frequency families are all included. Empty modes give a trivial inequality.",
+      "clause": "joint-upper-bound",
+      "conclusion": "Every joint value is at most the local supremum. Since local measurements are included among joint measurements, the reverse inequality of suprema follows by inclusion. Thus Eq. (47) is equivalent.",
+      "definitions": "The left side is fisherC for the chosen joint covariance and the right side is localFisher at exactly the same frequencies and temperature.",
+      "dependencies": "Section 3.2.7 p. 9 states the known joint-at-least-local direction and asks whether equality holds at Eq. (47). Section 4 p. 11 repeats the conjecture.",
+      "hypotheses": "The positive-frequency, temperature and physicality antecedents apply throughout. Equal and unequal frequencies are admitted.",
+      "nonvacuity": "Physical local and joint sets have identity elements and finite upper bounds at fixed thermal data. The upstream two-mode witness meets the physical and thermal antecedents.",
+      "quantifiers": "The proposition quantifies universally over the positive thermal domain followed by every physical joint covariance of the corresponding dimension.",
+      "scope_and_credit": "Cenni, Lami, Acín and Mehboudi pose the general conjecture and prove identical modes in Appendix E Proposition 1. TrureTuring provides the fixed formal refutation.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "fc27728f5d262604955bb65a0a830e83133723080fe9808c1eb4a82aa4abb466",
+  "repository": "lean4human/L4H-20261209-200616-1E83-CLAMGaussianThermometryLocalGlobal",
+  "reviewer_operation": "site-review-M4Uz9EeusEP5G5OBgH_vx61809mZABU1W1xwBffSrAo",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The six anchored clauses account for the entire mathematical question of Eq. (47), p. 9, restated in section 4 p. 11. The product thermal domain, covariance and derivative, complex physicality, covariance-only Fisher information and independently admissible local blocks match the source definitions. The already established local-to-joint inclusion makes the universal opposite bound equivalent to equality of the suprema. The frozen English manuscript and decoded English and Chinese publication texts agree with the Lean target, including the homodyne limit. The source proves the identical-block special case and the pinned later theorem refutes the general statement. Their credits and scopes are recorded separately.",
+  "source_digest": "87912cf59dc738f46c2c5e2205dc4d452f0f8de8b2539e9d2e2dd0da32276fd7",
+  "target_id": "proposition"
+}

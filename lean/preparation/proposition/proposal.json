@@ -1,0 +1,108 @@
+{
+  "clauses": [
+    {
+      "excerpt": "$m\\in\\mathbb{N}$, $T>0$, and every $\\omega_k>0$. The energies $\\omega_k$ are fixed as $T$ varies and may coincide or differ.",
+      "id": "thermal-domain",
+      "lean_fragment": "∀ m (ω : Fin m → ℝ) (T : ℝ), (∀ k, 0 < ω k) → 0 < T →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\nu_k=\\coth\\!\\left(\\frac{\\omega_k}{2T}\\right),\\qquad\n\\nu_k'=\\frac{\\omega_k}{2T^2}(\\nu_k^2-1),\\qquad\n\\Sigma=\\bigoplus_{k=1}^m\\nu_k I_2,\\qquad\nD=\\partial_T\\Sigma=\\bigoplus_{k=1}^m\\nu_k' I_2.\n$$",
+      "id": "thermal-matrices",
+      "lean_fragment": "noncomputable def GaussianThermometry.thermalCoth (x : ℝ) : ℝ :=\n  Real.cosh x / Real.sinh x\n\n/-- The temperature derivative ν' = (ω / 2T²)(ν² − 1). -/\nnoncomputable def GaussianThermometry.thermalNuDeriv (ω T : ℝ) : ℝ := (ω / (2 * T ^ 2)) * (GaussianThermometry.thermalCoth (ω / (2 * T)) ^ 2 - 1)\n\n/-- The block-diagonal covariance σ = ⊕ νₖ I₂. -/\nnoncomputable def GaussianThermometry.thermalCov {m : ℕ} (ω : Fin m → ℝ) (T : ℝ) : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ :=\n  fun i j => if i = j then GaussianThermometry.thermalCoth (ω ((Fin.cast (Nat.mul_comm 2 m) i).divNat) / (2 * T)) else 0\n\n/-- The derivative ∂Tσ = ⊕ νₖ' I₂. -/\nnoncomputable def GaussianThermometry.thermalCovDeriv {m : ℕ} (ω : Fin m → ℝ) (T : ℝ) : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ :=\n  fun i j => if i = j then GaussianThermometry.thermalNuDeriv (ω ((Fin.cast (Nat.mul_comm 2 m) i).divNat)) T else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A physical joint Gaussian measurement covariance is a real symmetric $2m\\times2m$ matrix $\\Gamma$ satisfying $\\Gamma+\\mathrm{i}\\Omega_m\\succeq 0$ over $\\mathbb C$, where $\\Omega_m=\\bigoplus_{k=1}^m J$ and $J=\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$.",
+      "id": "physical-covariance",
+      "lean_fragment": "def GaussianThermometry.IsGaussianMeasurementCov {m : ℕ}\n    (σM : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ) : Prop :=\n  σM.IsSymm ∧ ((σM.map Complex.ofReal) + Complex.I • ((-Matrix.J (Fin m) ℂ).submatrix\n    (fun i : Fin (2 * m) => if i.val % 2 = 0 then\n      Sum.inl ((Fin.cast (Nat.mul_comm 2 m) i).divNat)\n    else Sum.inr ((Fin.cast (Nat.mul_comm 2 m) i).divNat))\n    (fun i : Fin (2 * m) => if i.val % 2 = 0 then\n      Sum.inl ((Fin.cast (Nat.mul_comm 2 m) i).divNat)\n    else Sum.inr ((Fin.cast (Nat.mul_comm 2 m) i).divNat)))).PosSemidef",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For zero displacements, its classical Fisher information is\n$$\nF(\\Gamma)=\\frac12\\operatorname{tr}\\!\\left[\\left((\\Sigma+\\Gamma)^{-1}D\\right)^2\\right].\n$$",
+      "id": "fisher-information",
+      "lean_fragment": "noncomputable def GaussianThermometry.fisherC {n : ℕ}\n    (σ d σM : Matrix (Fin n) (Fin n) ℝ) : ℝ :=\n  (1 / 2) * Matrix.trace (((σ + σM)⁻¹ * d) ^ 2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A local measurement has covariance $\\bigoplus_{k=1}^m M_k$, where each $M_k$ is real symmetric and $M_k+\\mathrm{i}J\\succeq 0$. Let\n$$\nF_{\\mathrm{loc}}=\\sup\\left\\{F\\!\\left(\\bigoplus_{k=1}^m M_k\\right): \\text{each }M_k\\text{ is physical}\\right\\}.\n$$",
+      "id": "local-supremum",
+      "lean_fragment": "noncomputable def GaussianThermometry.localCov {m : ℕ} (M : Fin m → Matrix (Fin 2) (Fin 2) ℝ) :\n    Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ :=\n  fun i j => if (Fin.cast (Nat.mul_comm 2 m) i).divNat =\n      (Fin.cast (Nat.mul_comm 2 m) j).divNat then\n    M ((Fin.cast (Nat.mul_comm 2 m) i).divNat)\n      ⟨i.val % 2, Nat.mod_lt _ (by decide)⟩ ⟨j.val % 2, Nat.mod_lt _ (by decide)⟩\n  else 0\n\n/-- The supremum over block-diagonal covariances with physical single-mode blocks. -/\nnoncomputable def GaussianThermometry.localFisher {m : ℕ} (ω : Fin m → ℝ) (T : ℝ) : ℝ :=\n  sSup {f | ∃ M : Fin m → Matrix (Fin 2) (Fin 2) ℝ,\n    (∀ k, GaussianThermometry.IsGaussianMeasurementCov (m := 1) (M k)) ∧\n      f = GaussianThermometry.fisherC (GaussianThermometry.thermalCov ω T) (GaussianThermometry.thermalCovDeriv ω T) (GaussianThermometry.localCov M)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does every physical joint covariance $\\Gamma$ satisfy $F(\\Gamma)\\le F_{\\mathrm{loc}}$ for every such choice of modes and temperature? Local measurements are included among joint measurements, so the proposed bound expresses equality of the joint and local suprema in Eq. (47).",
+      "id": "joint-upper-bound",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ m (ω : Fin m → ℝ) (T : ℝ), (∀ k, 0 < ω k) → 0 < T →\n    ∀ σM : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ, GaussianThermometry.IsGaussianMeasurementCov σM →\n      GaussianThermometry.fisherC (GaussianThermometry.thermalCov ω T) (GaussianThermometry.thermalCovDeriv ω T) σM ≤ GaussianThermometry.localFisher ω T",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-361e0af8defafa36eea9e583975ddc79b8feb204",
+  "reading": {
+    "en": {
+      "contribution": "The registered proposition expresses Eq. (47) as a universal upper bound, expanding the thermal covariance, uncertainty constraint, Fisher objective and local supremum. The fixed upstream result gives an unequal-frequency two-mode refutation.",
+      "credit": "Cenni, Lami, Acín and Mehboudi pose Eq. (47) in arXiv:2110.02098v4 and prove identical modes in Appendix E, Proposition 1. TrureTuring refutes the general claim at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+      "motivation": "Determine whether joint Gaussian measurements on independent thermal normal modes can improve classical Fisher information over individually optimized Gaussian measurements at a common temperature.",
+      "statement": "Consider a finite family of $m$ independent bosonic modes in a product thermal state at a common temperature $T>0$. Mode $k$ has energy $\\omega_k>0$. In normal-mode coordinates $(q_1,p_1,\\ldots,q_m,p_m)$, put\n$$\n\\nu_k=\\coth\\!\\left(\\frac{\\omega_k}{2T}\\right),\\qquad\n\\nu_k'=\\frac{\\omega_k}{2T^2}(\\nu_k^2-1),\\qquad\n\\Sigma=\\bigoplus_{k=1}^m\\nu_k I_2,\\qquad\nD=\\partial_T\\Sigma=\\bigoplus_{k=1}^m\\nu_k' I_2.\n$$\nA physical joint Gaussian measurement covariance is a real symmetric $2m\\times2m$ matrix $\\Gamma$ satisfying $\\Gamma+\\mathrm{i}\\Omega_m\\succeq 0$ over $\\mathbb C$, where $\\Omega_m=\\bigoplus_{k=1}^m J$ and $J=\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$. For zero displacements, its classical Fisher information is\n$$\nF(\\Gamma)=\\frac12\\operatorname{tr}\\!\\left[\\left((\\Sigma+\\Gamma)^{-1}D\\right)^2\\right].\n$$\nA local measurement has covariance $\\bigoplus_{k=1}^m M_k$, where each $M_k$ is real symmetric and $M_k+\\mathrm{i}J\\succeq 0$. Let\n$$\nF_{\\mathrm{loc}}=\\sup\\left\\{F\\!\\left(\\bigoplus_{k=1}^m M_k\\right): \\text{each }M_k\\text{ is physical}\\right\\}.\n$$\nDoes every physical joint covariance $\\Gamma$ satisfy $F(\\Gamma)\\le F_{\\mathrm{loc}}$ for every such choice of modes and temperature? Local measurements are included among joint measurements, so the proposed bound expresses equality of the joint and local suprema in Eq. (47).",
+      "title": "Cenni–Lami–Acín–Mehboudi conjecture on local versus joint Gaussian thermometry"
+    },
+    "zh": {
+      "contribution": "冻结命题将原文式 (47) 写成全称逐点上界，明确热协方差、温度导数、物理约束和局域上确界。固定上游定理给出两个不等频模态的否证。",
+      "credit": "Cenni、Lami、Acín 与 Mehboudi 在 arXiv:2110.02098v4 式 (47) 提出猜想，并在附录 E 命题 1 证明相同模态情形。TrureTuring 在固定提交 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 给出一般命题的否证。",
+      "motivation": "该猜想询问共同温度下各独立热态正规模的联合高斯测量能否超越各模分别优化的局域高斯测量的经典 Fisher 信息。",
+      "statement": "考虑共同温度 $T>0$ 下由 $m$ 个独立玻色模组成的直积热态。第 $k$ 个模的能量为 $\\omega_k>0$。在正规模坐标 $(q_1,p_1,\\ldots,q_m,p_m)$ 中，令\n$$\n\\nu_k=\\coth\\!\\left(\\frac{\\omega_k}{2T}\\right),\\qquad\n\\nu_k'=\\frac{\\omega_k}{2T^2}(\\nu_k^2-1),\\qquad\n\\Sigma=\\bigoplus_{k=1}^m\\nu_k I_2,\\qquad\nD=\\partial_T\\Sigma=\\bigoplus_{k=1}^m\\nu_k' I_2.\n$$\n物理允许的联合高斯测量协方差是满足 $\\Gamma+\\mathrm{i}\\Omega_m\\succeq 0$ 的 $2m\\times2m$ 实对称矩阵 $\\Gamma$。这里的半正定性在 $\\mathbb C$ 上判断，$\\Omega_m=\\bigoplus_{k=1}^m J$，且 $J=\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$。在零位移下，其经典 Fisher 信息为\n$$\nF(\\Gamma)=\\frac12\\operatorname{tr}\\!\\left[\\left((\\Sigma+\\Gamma)^{-1}D\\right)^2\\right].\n$$\n局域测量的协方差为 $\\bigoplus_{k=1}^m M_k$，其中每个 $M_k$ 实对称且满足 $M_k+\\mathrm{i}J\\succeq 0$。令\n$$\nF_{\\mathrm{loc}}=\\sup\\left\\{F\\!\\left(\\bigoplus_{k=1}^m M_k\\right): \\text{每个 }M_k\\text{ 都物理允许}\\right\\}.\n$$\n对任意上述模态与温度，是否每个物理允许的联合协方差 $\\Gamma$ 都满足 $F(\\Gamma)\\le F_{\\mathrm{loc}}$？局域测量属于联合测量，因此这一上界等价于式 (47) 所问的联合与局域上确界相等。",
+      "title": "Cenni–Lami–Acín–Mehboudi 的局域与联合高斯测温猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-200616-1E83-CLAMGaussianThermometryLocalGlobal",
+  "review_scope": {
+    "boundary_cases": "The empty family contributes zero information. For positive m the summed covariance is positive definite. Suprema accommodate the homodyne squeezing limit.",
+    "correspondence": {
+      "conclusion": "The universal upper bound gives the missing direction of equality because the local measurement set is included among joint measurements.",
+      "correspondence": "Six exact frozen README and Target substrings account for the domain, thermal matrices, physicality, Fisher functional, local supremum, and joint upper bound.",
+      "definitions": "Section 3.2.5 p. 7 gives the thermal eigenvalue, and section 3.2.7 p. 8 gives the direct sum. Equation (36), Eq. (46), Appendix F and the section 2.1 symplectic form determine the objective, local set, and physical condition.",
+      "hypotheses": "Finite product normal modes with fixed positive energies, common positive temperature, zero displacement, and real symmetric physical measurement matrices, permitting distinct frequencies.",
+      "reviewer": "site-review-M4Uz9EeusEP5G5OBgH_vx61809mZABU1W1xwBffSrAo",
+      "scope": "The original general conjecture is registered as open-question in the source version. Appendix E Proposition 1 proves identical modes. The fixed later refutation covers two unequal-frequency modes. General optimization and other research directions are distinct.",
+      "source_statement": "Section 3.2.7 pp. 8–9, Eq. (47) and Fig. 3(b), and section 4 p. 11 of arXiv:2110.02098v4 state the general equality conjecture."
+    },
+    "dependencies": "The target uses the Mathlib hyperbolic functions, finite matrix operations, matrix order and symplectic form. The pinned TrureTuring definitions agree after expanding coth as cosh divided by sinh. Server and CI handle elaboration and proof verification.",
+    "domains": "Natural mode counts, positive real temperatures and energies, finite real square matrices, complex positive semidefinite uncertainty matrices, and a real Fisher objective and supremum.",
+    "nonvacuity": "The identity family satisfies physicality. At each fixed thermal instance the least thermal eigenvalue is positive and bounds the inverse norm, hence the Fisher objective is bounded. The upstream two-mode witness satisfies the positive domain.",
+    "preparer": "site-publication-361e0af8defafa36eea9e583975ddc79b8feb204",
+    "reviewer": "site-review-M4Uz9EeusEP5G5OBgH_vx61809mZABU1W1xwBffSrAo",
+    "source_sha256": "87912cf59dc738f46c2c5e2205dc4d452f0f8de8b2539e9d2e2dd0da32276fd7",
+    "target_digest": "51ab3310b12b52deff85abf39831c60ff4c5927ff966f45f7595b21b617c777b"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Marina F. B. Cenni",
+      "Ludovico Lami",
+      "Antonio Acín",
+      "Mohammad Mehboudi"
+    ],
+    "locator": "§3.2.7, printed and PDF pp. 8–9, especially Eq. (47) and Fig. 3(b) on p. 9. The conjecture is restated in §4, p. 11.",
+    "path": "README.md",
+    "prior_credit": "Cenni, Lami, Acín and Mehboudi prove the identical-mode case in Appendix E, Proposition 1. TrureTuring gives a refutation with two unequal-frequency modes in D5.S3.Estimation.GaussianThermometryJointMeasurementRefutation.result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+    "revision": "361e0af8defafa36eea9e583975ddc79b8feb204",
+    "sha256": "87912cf59dc738f46c2c5e2205dc4d452f0f8de8b2539e9d2e2dd0da32276fd7"
+  },
+  "source_digest": "87912cf59dc738f46c2c5e2205dc4d452f0f8de8b2539e9d2e2dd0da32276fd7",
+  "sources": {
+    "README.md": {
+      "sha256": "87912cf59dc738f46c2c5e2205dc4d452f0f8de8b2539e9d2e2dd0da32276fd7"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.SpecialFunctions.Artanh\nimport Mathlib.Analysis.Matrix.Order\nimport Mathlib.LinearAlgebra.SymplecticGroup\n\nopen scoped ComplexOrder MatrixOrder\n\n/-- Hyperbolic cotangent in the thermal covariance formula. -/\nnoncomputable def GaussianThermometry.thermalCoth (x : ℝ) : ℝ :=\n  Real.cosh x / Real.sinh x\n\n/-- The temperature derivative ν' = (ω / 2T²)(ν² − 1). -/\nnoncomputable def GaussianThermometry.thermalNuDeriv (ω T : ℝ) : ℝ := (ω / (2 * T ^ 2)) * (GaussianThermometry.thermalCoth (ω / (2 * T)) ^ 2 - 1)\n\n/-- The block-diagonal covariance σ = ⊕ νₖ I₂. -/\nnoncomputable def GaussianThermometry.thermalCov {m : ℕ} (ω : Fin m → ℝ) (T : ℝ) : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ :=\n  fun i j => if i = j then GaussianThermometry.thermalCoth (ω ((Fin.cast (Nat.mul_comm 2 m) i).divNat) / (2 * T)) else 0\n\n/-- The derivative ∂Tσ = ⊕ νₖ' I₂. -/\nnoncomputable def GaussianThermometry.thermalCovDeriv {m : ℕ} (ω : Fin m → ℝ) (T : ℝ) : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ :=\n  fun i j => if i = j then GaussianThermometry.thermalNuDeriv (ω ((Fin.cast (Nat.mul_comm 2 m) i).divNat)) T else 0\n\n/-- A Gaussian measurement covariance obeys σᴹ + iΩ ⪰ 0. -/\ndef GaussianThermometry.IsGaussianMeasurementCov {m : ℕ}\n    (σM : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ) : Prop :=\n  σM.IsSymm ∧ ((σM.map Complex.ofReal) + Complex.I • ((-Matrix.J (Fin m) ℂ).submatrix\n    (fun i : Fin (2 * m) => if i.val % 2 = 0 then\n      Sum.inl ((Fin.cast (Nat.mul_comm 2 m) i).divNat)\n    else Sum.inr ((Fin.cast (Nat.mul_comm 2 m) i).divNat))\n    (fun i : Fin (2 * m) => if i.val % 2 = 0 then\n      Sum.inl ((Fin.cast (Nat.mul_comm 2 m) i).divNat)\n    else Sum.inr ((Fin.cast (Nat.mul_comm 2 m) i).divNat)))).PosSemidef\n\n/-- The covariance Fisher information, Eq. (36) with zero displacement. -/\nnoncomputable def GaussianThermometry.fisherC {n : ℕ}\n    (σ d σM : Matrix (Fin n) (Fin n) ℝ) : ℝ :=\n  (1 / 2) * Matrix.trace (((σ + σM)⁻¹ * d) ^ 2)\n\n/-- The direct sum of arbitrary single-mode measurement covariances. -/\nnoncomputable def GaussianThermometry.localCov {m : ℕ} (M : Fin m → Matrix (Fin 2) (Fin 2) ℝ) :\n    Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ :=\n  fun i j => if (Fin.cast (Nat.mul_comm 2 m) i).divNat =\n      (Fin.cast (Nat.mul_comm 2 m) j).divNat then\n    M ((Fin.cast (Nat.mul_comm 2 m) i).divNat)\n      ⟨i.val % 2, Nat.mod_lt _ (by decide)⟩ ⟨j.val % 2, Nat.mod_lt _ (by decide)⟩\n  else 0\n\n/-- The supremum over block-diagonal covariances with physical single-mode blocks. -/\nnoncomputable def GaussianThermometry.localFisher {m : ℕ} (ω : Fin m → ℝ) (T : ℝ) : ℝ :=\n  sSup {f | ∃ M : Fin m → Matrix (Fin 2) (Fin 2) ℝ,\n    (∀ k, GaussianThermometry.IsGaussianMeasurementCov (m := 1) (M k)) ∧\n      f = GaussianThermometry.fisherC (GaussianThermometry.thermalCov ω T) (GaussianThermometry.thermalCovDeriv ω T) (GaussianThermometry.localCov M)}\n\n/-- The local upper bound in Eq. (47) of arXiv:2110.02098v4. -/\ndef wishpool_target_prop : Prop :=\n  ∀ m (ω : Fin m → ℝ) (T : ℝ), (∀ k, 0 < ω k) → 0 < T →\n    ∀ σM : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ, GaussianThermometry.IsGaussianMeasurementCov σM →\n      GaussianThermometry.fisherC (GaussianThermometry.thermalCov ω T) (GaussianThermometry.thermalCovDeriv ω T) σM ≤ GaussianThermometry.localFisher ω T\n",
+    "state": "preparing",
+    "target_digest": "51ab3310b12b52deff85abf39831c60ff4c5927ff966f45f7595b21b617c777b"
+  },
+  "target_id": "proposition"
+}

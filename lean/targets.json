@@ -24,6 +24,30 @@
           "value": "该猜想问各正规模上的独立高斯测量能否总是达到最优联合高斯测量的精度，以估计各模的共同温度。"
         }
       },
+      "review": {
+        "boundary_cases": "The empty family contributes zero information. For positive m the summed covariance is positive definite. Suprema accommodate the homodyne squeezing limit.",
+        "correspondence": {
+          "conclusion": "The universal upper bound gives the missing direction of equality because the local measurement set is included among joint measurements.",
+          "correspondence": "Six exact frozen README and Target substrings account for the domain, thermal matrices, physicality, Fisher functional, local supremum, and joint upper bound.",
+          "definitions": "Section 3.2.5 p. 7 gives the thermal eigenvalue, and section 3.2.7 p. 8 gives the direct sum. Equation (36), Eq. (46), Appendix F and the section 2.1 symplectic form determine the objective, local set, and physical condition.",
+          "hypotheses": "Finite product normal modes with fixed positive energies, common positive temperature, zero displacement, and real symmetric physical measurement matrices, permitting distinct frequencies.",
+          "reviewer": "site-review-M4Uz9EeusEP5G5OBgH_vx61809mZABU1W1xwBffSrAo",
+          "scope": "The original general conjecture is registered as open-question in the source version. Appendix E Proposition 1 proves identical modes. The fixed later refutation covers two unequal-frequency modes. General optimization and other research directions are distinct.",
+          "source_statement": "Section 3.2.7 pp. 8–9, Eq. (47) and Fig. 3(b), and section 4 p. 11 of arXiv:2110.02098v4 state the general equality conjecture."
+        },
+        "dependencies": "The target uses the Mathlib hyperbolic functions, finite matrix operations, matrix order and symplectic form. The pinned TrureTuring definitions agree after expanding coth as cosh divided by sinh. Server and CI handle elaboration and proof verification.",
+        "domains": "Natural mode counts, positive real temperatures and energies, finite real square matrices, complex positive semidefinite uncertainty matrices, and a real Fisher objective and supremum.",
+        "evidence": {
+          "audit_sha256": "0de821870370c211c781cf06c2c76e89ad93d91268cf42356e715cb3c840025c",
+          "owner_pull_request": 1,
+          "proposal_sha256": "fc27728f5d262604955bb65a0a830e83133723080fe9808c1eb4a82aa4abb466"
+        },
+        "nonvacuity": "The identity family satisfies physicality. At each fixed thermal instance the least thermal eigenvalue is positive and bounds the inverse norm, hence the Fisher objective is bounded. The upstream two-mode witness satisfies the positive domain.",
+        "preparer": "site-publication-361e0af8defafa36eea9e583975ddc79b8feb204",
+        "reviewer": "site-review-M4Uz9EeusEP5G5OBgH_vx61809mZABU1W1xwBffSrAo",
+        "source_sha256": "87912cf59dc738f46c2c5e2205dc4d452f0f8de8b2539e9d2e2dd0da32276fd7",
+        "target_digest": "51ab3310b12b52deff85abf39831c60ff4c5927ff966f45f7595b21b617c777b"
+      },
       "source": {
         "authors": [
           "Marina F. B. Cenni",
@@ -37,7 +61,7 @@
         "revision": "361e0af8defafa36eea9e583975ddc79b8feb204",
         "sha256": "87912cf59dc738f46c2c5e2205dc4d452f0f8de8b2539e9d2e2dd0da32276fd7"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "51ab3310b12b52deff85abf39831c60ff4c5927ff966f45f7595b21b617c777b"
     }
   }
